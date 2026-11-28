@@ -43,12 +43,13 @@ document.querySelectorAll("[data-year]").forEach((year) => {
     year.textContent = String(new Date().getFullYear());
 });
 
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const projectSwiper = document.querySelector(".project-swiper");
 if (projectSwiper && window.Swiper) {
     new window.Swiper(projectSwiper, {
         slidesPerView: 1.12,
         spaceBetween: 18,
-        speed: 500,
+        speed: prefersReducedMotion ? 0 : 500,
         loop: false,
         navigation: {
             nextEl: ".projects-next",
@@ -66,3 +67,78 @@ if (projectSwiper && window.Swiper) {
 } else if (projectSwiper) {
     console.warn("Swiper could not be loaded. Showing the featured concepts as a static grid.");
 }
+
+const mediaSwiperElement = document.querySelector(".media-swiper");
+if (mediaSwiperElement && window.Swiper) {
+    new window.Swiper(mediaSwiperElement, {
+        slidesPerView: 1.08,
+        spaceBetween: 14,
+        speed: prefersReducedMotion ? 0 : 500,
+        navigation: {
+            nextEl: ".media-next",
+            prevEl: ".media-prev"
+        },
+        pagination: {
+            el: ".media-pagination",
+            clickable: true
+        },
+        keyboard: { enabled: true },
+        breakpoints: {
+            680: { slidesPerView: 2, spaceBetween: 20 },
+            960: { slidesPerView: 2.25, spaceBetween: 24 }
+        },
+        on: {
+            slideChange() {
+                mediaSwiperElement.querySelectorAll("video").forEach((video) => video.pause());
+            }
+        }
+    });
+}
+
+document.querySelectorAll(".faq-item").forEach((item) => {
+    item.addEventListener("toggle", () => {
+        if (!item.open) return;
+        document.querySelectorAll(".faq-item[open]").forEach((openItem) => {
+            if (openItem !== item) openItem.open = false;
+        });
+    });
+});
+
+document.querySelectorAll("[data-countdown]").forEach((clock) => {
+    const year = Number(new Intl.DateTimeFormat("en", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric"
+    }).format(new Date()));
+    const target = new Date(`${year + 1}-01-01T00:00:00+06:00`).getTime();
+
+    const updateCountdown = () => {
+        const remaining = Math.max(0, target - Date.now());
+        const values = {
+            days: Math.floor(remaining / 86_400_000),
+            hours: Math.floor((remaining % 86_400_000) / 3_600_000),
+            minutes: Math.floor((remaining % 3_600_000) / 60_000),
+            seconds: Math.floor((remaining % 60_000) / 1_000)
+        };
+        Object.entries(values).forEach(([unit, value]) => {
+            const output = clock.querySelector(`[data-countdown-${unit}]`);
+            if (output) output.textContent = String(value).padStart(unit === "days" ? 3 : 2, "0");
+        });
+    };
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+});
+
+document.querySelectorAll("[data-mailto-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        const fields = Array.from(new FormData(form), ([label, value]) => `${label}: ${value}`);
+        const subject = encodeURIComponent(form.dataset.subject || "Hello from the Beyins website");
+        const body = encodeURIComponent(fields.join("\n\n"));
+        const status = form.querySelector("[data-form-status]");
+        if (status) status.textContent = "Your email app should open with the message ready for you to review and send.";
+        window.location.href = `mailto:beyinsoftware@gmail.com?subject=${subject}&body=${body}`;
+    });
+});
