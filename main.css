@@ -4,11 +4,13 @@
 }
 
 .upcoming {
-  background: red;
+  height: 100dvh;
+  width: 100vw;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 15px;
+  background: rgb(84, 101, 246);
 }
 
 .title {
