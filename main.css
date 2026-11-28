@@ -5,17 +5,38 @@
 }
 
 .upcoming {
-  height: 100dvh;
-  width: 100vw;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-  background: rgb(84, 101, 246);
+    height: 100dvh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgb(18 119 131);
 }
 
 .title {
-  display: block;
-  text-align: center;
-  font-size: 50px;
+    display: block;
+    text-align: center;
+    font-size: 5rem;
+    letter-spacing: -2px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.subtitle {
+    display: block;
+    text-align: center;
+    font-size: 2rem;
+    letter-spacing: -1px;
+    color: #ffffff;
+    margin-top: 20px;
+}
+
+.comming-soon {
+    display: block;
+    text-align: center;
+    font-size: 1.5rem;
+    letter-spacing: -1px;
+    color: #ffffff;
+    margin-top: 20px;
 }
