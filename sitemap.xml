@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://beyinsoftware.com/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://beyinsoftware.com/services/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://beyinsoftware.com/services/shopify-development/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/services/shopify-customization/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/services/shopify-store-setup/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/services/wordpress-development/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/services/dropshipping-store-setup/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/services/website-development/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/projects/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://beyinsoftware.com/products/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://beyinsoftware.com/blog/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://beyinsoftware.com/blog/shopify-theme-development/</loc><changefreq>monthly</changefreq><priority>0.6</priority><lastmod>2025-01-15</lastmod></url>
+  <url><loc>https://beyinsoftware.com/about/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/contact/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://beyinsoftware.com/privacy-policy/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://beyinsoftware.com/terms/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+</urlset>

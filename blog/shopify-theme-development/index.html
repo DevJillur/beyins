@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify Theme Development: A Practical Introduction — Beyin Software</title>
+<meta name="description" content="A working tour of Shopify's theme architecture — layout, templates, sections, and where Liquid actually belongs. For developers new to Shopify.">
+<link rel="canonical" href="https://beyinsoftware.com/blog/shopify-theme-development/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shopify Theme Development: A Practical Introduction — Beyin Software">
+<meta property="og:description" content="A working tour of Shopify's theme architecture — layout, templates, sections, and where Liquid actually belongs. For developers new to Shopify.">
+<meta property="og:url" content="https://beyinsoftware.com/blog/shopify-theme-development/">
+<meta property="og:site_name" content="Beyin Software">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F2EA">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Shopify Theme Development: A Practical Introduction","author":{"@type":"Person","name":"Jillur Rahman","url":"https://beyinsoftware.com/about/"},"publisher":{"@type":"Organization","name":"Beyin Software","url":"https://beyinsoftware.com"},"datePublished":"2025-01-15","dateModified":"2025-01-15","mainEntityOfPage":"https://beyinsoftware.com/blog/shopify-theme-development/"}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" role="banner">
+  <div class="container site-header__inner">
+    <a href="/" class="brand" aria-label="Beyin Software — Home">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">Beyin Software</span>
+    </a>
+    <nav class="nav-desktop" aria-label="Primary">
+      <ul>
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li class="nav-item--has-menu" data-open="false">
+          <button class="nav-link nav-link--dropdown" type="button" aria-expanded="false" aria-haspopup="true">Services</button>
+          <div class="nav-menu" role="menu">
+            <a href="/services/shopify-development/" role="menuitem" data-nav="svc-shopify-development">Shopify Development</a>
+            <a href="/services/shopify-customization/" role="menuitem" data-nav="svc-shopify-customization">Shopify Customization</a>
+            <a href="/services/shopify-store-setup/" role="menuitem" data-nav="svc-shopify-store-setup">Shopify Store Setup</a>
+            <a href="/services/wordpress-development/" role="menuitem" data-nav="svc-wordpress-development">WordPress Development</a>
+            <a href="/services/dropshipping-store-setup/" role="menuitem" data-nav="svc-dropshipping-store-setup">Dropshipping Store Setup</a>
+            <a href="/services/website-development/" role="menuitem" data-nav="svc-website-development">Website Development</a>
+            <a href="/services/" role="menuitem" data-nav="services"><strong>All services →</strong></a>
+          </div>
+        </li>
+        <li><a href="/projects/" data-nav="projects">Projects</a></li>
+        <li><a href="/products/" data-nav="products">Products</a></li>
+        <li><a href="/about/" data-nav="about">About</a></li>
+        <li><a href="/blog/" data-nav="blog" aria-current="page">Blog</a></li>
+        <li><a href="/contact/" data-nav="contact">Contact</a></li>
+      </ul>
+    </nav>
+    <a href="/contact/" class="btn btn--primary header-cta">Start a Project</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav id="nav-mobile" class="nav-mobile" aria-label="Mobile" data-open="false">
+    <ul>
+      <li><a href="/" data-nav="home">Home</a></li>
+      <li>
+        <button class="nav-link" type="button" data-submenu-toggle aria-controls="nav-mobile-services" aria-expanded="false">Services</button>
+        <div id="nav-mobile-services" class="nav-mobile__submenu" data-open="false">
+          <a href="/services/shopify-development/" data-nav="svc-shopify-development">Shopify Development</a>
+          <a href="/services/shopify-customization/" data-nav="svc-shopify-customization">Shopify Customization</a>
+          <a href="/services/shopify-store-setup/" data-nav="svc-shopify-store-setup">Shopify Store Setup</a>
+          <a href="/services/wordpress-development/" data-nav="svc-wordpress-development">WordPress Development</a>
+          <a href="/services/dropshipping-store-setup/" data-nav="svc-dropshipping-store-setup">Dropshipping Store Setup</a>
+          <a href="/services/website-development/" data-nav="svc-website-development">Website Development</a>
+          <a href="/services/" data-nav="services"><strong>All services</strong></a>
+        </div>
+      </li>
+      <li><a href="/projects/" data-nav="projects">Projects</a></li>
+      <li><a href="/products/" data-nav="products">Products</a></li>
+      <li><a href="/about/" data-nav="about">About</a></li>
+      <li><a href="/blog/" data-nav="blog" aria-current="page">Blog</a></li>
+      <li><a href="/contact/" data-nav="contact">Contact</a></li>
+    </ul>
+    <a href="/contact/" class="btn btn--primary">Start a Project</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="article-hero container">
+    <nav aria-label="Breadcrumb" style="font-family:var(--font-mono); font-size:var(--fs-xs); letter-spacing:0.1em; text-transform:uppercase; color:var(--muted)">
+      <a href="/" style="border-bottom:1px solid var(--rule-strong)">Home</a> &nbsp;/&nbsp;
+      <a href="/blog/" style="border-bottom:1px solid var(--rule-strong)">Blog</a> &nbsp;/&nbsp;
+      <span>Shopify Theme Development</span>
+    </nav>
+    <span class="eyebrow" style="margin-top:var(--sp-5)">Shopify</span>
+    <h1>Shopify Theme Development: A Practical Introduction</h1>
+    <div class="article-meta">
+      <span>By <a href="/about/">Jillur Rahman</a></span>
+      <span>Published <time datetime="2025-01-15">January 15, 2025</time></span>
+      <span>9 min read</span>
+    </div>
+  </section>
+  <div class="container">
+    <article class="article-body">
+      <nav class="toc" aria-label="Table of contents">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#what-a-theme-is">What a theme actually is</a></li>
+          <li><a href="#layout">The layout file</a></li>
+          <li><a href="#templates">Templates</a></li>
+          <li><a href="#sections">Sections and blocks</a></li>
+          <li><a href="#liquid">Where Liquid belongs</a></li>
+          <li><a href="#where-to-start">Where to start on your first theme</a></li>
+        </ol>
+      </nav>
+      <p>Shopify themes have a reputation for being harder than they look. The reason isn't that the concepts are complicated — they're not — but that the mental model of "how a Shopify theme works" isn't obvious from opening the file tree. This piece is a working tour of that model: the layout, the templates, the sections, and where Liquid fits into all of it.</p>
+      <p>It assumes you're comfortable with HTML, CSS, and some JavaScript, and that you've at least seen Liquid before (Shopify's templating language).</p>
+      <h2 id="what-a-theme-is">What a theme actually is</h2>
+      <p>A Shopify theme is a directory of files uploaded to the store. Those files fall into a fixed set of folders: <code>layout</code>, <code>templates</code>, <code>sections</code>, <code>snippets</code>, <code>assets</code>, <code>config</code>, and <code>locales</code>. Shopify's rendering engine reads from those folders in a predictable order — that predictability is the entire point.</p>
+      <p>The theme doesn't hold any store data. Products, collections, pages, and settings live in Shopify's database. The theme just decides how that data is presented when a request comes in.</p>
+      <h2 id="layout">The layout file</h2>
+      <p>Every page is wrapped by a layout file — almost always <code>layout/theme.liquid</code>. It contains the <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, and the shared header and footer that wrap every template.</p>
+      <pre><code>&lt;!doctype html&gt;
+&lt;html lang="{{ request.locale.iso_code }}"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;title&gt;{{ page_title }} — {{ shop.name }}&lt;/title&gt;
+    {{ content_for_header }}
+  &lt;/head&gt;
+  &lt;body&gt;
+    {% section 'header' %}
+    &lt;main id="main"&gt;
+      {{ content_for_layout }}
+    &lt;/main&gt;
+    {% section 'footer' %}
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <p>Two things here are easy to miss. <code>{{ content_for_header }}</code> is not optional — Shopify injects its own scripts, analytics, and shop-specific metadata there. Removing it breaks things that aren't obvious until they do. <code>{{ content_for_layout }}</code> is where the page's own template output goes.</p>
+      <p>The header and footer are usually sections (not snippets) so merchants can edit their content through the theme editor.</p>
+      <h2 id="templates">Templates</h2>
+      <p>Templates in <code>templates/</code> decide what the page renders inside <code>{{ content_for_layout }}</code>. The file names are conventional — Shopify looks for specific names for specific page types:</p>
+      <ul>
+        <li><code>index.json</code> — the homepage</li>
+        <li><code>product.json</code> — product pages</li>
+        <li><code>collection.json</code> — collection pages</li>
+        <li><code>page.json</code> — static pages</li>
+        <li><code>cart.json</code> — the cart page</li>
+        <li><code>blog.json</code> and <code>article.json</code> — blog index and article pages</li>
+      </ul>
+      <p>Notice the <code>.json</code> extension. Modern Shopify themes (Online Store 2.0 and later) use JSON templates, which declare a list of sections in order. Shopify then renders each section in that order. This is what makes sections merchant-editable — the section order and content are stored in JSON, not baked into a single Liquid file.</p>
+      <p>Older themes use <code>.liquid</code> templates instead, where the whole page is one Liquid file that calls sections inline. Both still work; JSON templates are the modern approach.</p>
+      <h2 id="sections">Sections and blocks</h2>
+      <p>A section is a reusable chunk of the page — a hero, a product grid, an image with text, a newsletter signup. Each section lives in <code>sections/</code> and contains two parts: the Liquid markup, and a schema block (at the bottom, inside <code>{% schema %}</code>) that declares what settings the merchant can change.</p>
+      <pre><code>{% comment %} sections/hero.liquid {% endcomment %}
+
+&lt;section class="hero"&gt;
+  &lt;h1&gt;{{ section.settings.heading }}&lt;/h1&gt;
+  &lt;p&gt;{{ section.settings.subheading }}&lt;/p&gt;
+&lt;/section&gt;
+
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Welcome" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading" }
+  ]
+}
+{% endschema %}</code></pre>
+      <p><strong>Blocks</strong> are a level below sections. Where a section is one reusable chunk, blocks are items <em>inside</em> a section — a row of feature cards, a carousel of testimonials, a set of FAQ items. The section's schema declares that it accepts blocks, and the merchant adds, removes, and reorders those blocks in the editor.</p>
+      <p>The mental model: sections and blocks are the merchant-editable layer. Everything that isn't in a section isn't editable without code access.</p>
+      <h2 id="liquid">Where Liquid belongs</h2>
+      <p>Liquid is the templating language that reads store data and outputs it as HTML. It has two syntaxes: <code>{{ ... }}</code> for output, and <code>{% ... %}</code> for logic.</p>
+      <p>The mistake I see most often on new themes is putting too much Liquid into sections. If a section is meant to be merchant-editable, its Liquid should be simple enough that the settings drive the output. If you find yourself writing complex loops and conditionals inside a section, that logic probably belongs in a snippet — reusable markup that sections can call with parameters.</p>
+      <pre><code>{% comment %} snippets/product-card.liquid {% endcomment %}
+&lt;a href="{{ product.url }}"&gt;
+  &lt;img src="{{ product.featured_image | image_url: width: 600 }}" alt="{{ product.title | escape }}"&gt;
+  &lt;h3&gt;{{ product.title }}&lt;/h3&gt;
+  &lt;p&gt;{{ product.price | money }}&lt;/p&gt;
+&lt;/a&gt;</code></pre>
+      <p>That snippet can then be called from any section or template with <code>{% render 'product-card', product: product %}</code>. The <code>render</code> tag isolates scope — inside the snippet, only the variables passed in and Shopify's own objects are available. That isolation is a feature, not a limitation.</p>
+      <h2 id="where-to-start">Where to start on your first theme</h2>
+      <p>If you're building your first Shopify theme from scratch, the practical order is:</p>
+      <ol>
+        <li>Install the Shopify CLI. <code>shopify theme init</code> scaffolds a working theme using Dawn as a base — reading that codebase is the fastest way to understand the structure.</li>
+        <li>Get <code>layout/theme.liquid</code> right first. Header and footer as sections, <code>content_for_header</code> and <code>content_for_layout</code> in place, no styling yet.</li>
+        <li>Build one template end-to-end — <code>index.json</code> is usually the right choice — with two or three sections. The point is to understand how JSON templates, sections, and schemas fit together, not to build the full homepage.</li>
+        <li>Then build product, collection, and cart. These are where the store's actual data model gets exercised, and where a lot of themes fall down on first attempts.</li>
+        <li>Add merchant-editable sections after the data layer works. Building the editor experience before the underlying data flow is reliable tends to mean rebuilding both.</li>
+      </ol>
+      <p>Theme development is more structured than it looks. Once the layout → template → section → snippet hierarchy is clear, the rest is Shopify's data model — and that's well-documented. The files exist to move data into HTML; the theme's job is to do that predictably, and to leave the merchant with an editor that doesn't break the theme every time they touch it.</p>
+      <div class="author-box">
+        <div class="author-box__avatar" aria-hidden="true">JR</div>
+        <div>
+          <h3>Written by Jillur Rahman</h3>
+          <p>Full-stack web developer and Shopify expert, working through Beyin Software. Building Shopify and WordPress themes, custom websites, and digital products. <a href="/about/" style="color:var(--accent-ink); text-decoration:underline; text-underline-offset:0.18em">More about the studio →</a></p>
+        </div>
+      </div>
+    </article>
+  </div>
+  <section class="cta-final">
+    <div class="container">
+      <span class="eyebrow" style="color:var(--dark-muted)">Building a Shopify theme?</span>
+      <h2 style="margin-top:1.25rem">Need help with a theme project?</h2>
+      <p>If you're building a custom theme and want a second pair of eyes — or the whole build done well — get in touch.</p>
+      <div class="cta-final__actions"><a href="/contact/" class="btn btn--on-dark">Start a Project</a></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="brand"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">Beyin Software</span></a>
+        <p>An independent digital development studio building Shopify, WordPress, and custom websites.</p>
+      </div>
+      <div><h3>Studio</h3><ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/projects/">Projects</a></li>
+        <li><a href="/products/">Products</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul></div>
+      <div><h3>Services</h3><ul>
+        <li><a href="/services/shopify-development/">Shopify Development</a></li>
+        <li><a href="/services/shopify-customization/">Shopify Customization</a></li>
+        <li><a href="/services/shopify-store-setup/">Shopify Store Setup</a></li>
+        <li><a href="/services/wordpress-development/">WordPress Development</a></li>
+        <li><a href="/services/website-development/">Website Development</a></li>
+      </ul></div>
+      <div><h3>Contact</h3><ul>
+        <li><a href="mailto:beyinsoftware@gmail.com">beyinsoftware@gmail.com</a></li>
+        <li><a href="tel:+8801725703033">+880-1725-703033</a></li>
+        <li><a href="https://wa.me/8801725703033" rel="noopener">WhatsApp</a></li>
+        <li>Bagan Para, Chuadanga<br>7200, Khulna, Bangladesh</li>
+      </ul></div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>© <span data-year>2025</span> Beyin Software. All rights reserved.</span>
+      <span><a href="/privacy-policy/">Privacy</a> &nbsp;·&nbsp; <a href="/terms/">Terms</a></span>
+    </div>
+  </div>
+</footer>
+<a class="whatsapp-float" href="https://wa.me/8801725703033" target="_blank" rel="noopener" aria-label="Chat with Beyin Software on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.94 11.94 0 0 0 12.06 0C5.5 0 .17 5.33.17 11.89c0 2.1.55 4.15 1.6 5.96L0 24l6.32-1.66a11.85 11.85 0 0 0 5.73 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43ZM12.06 21.8h-.01a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.43-9.88 9.89-9.88a9.83 9.83 0 0 1 6.99 2.9 9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.43 9.9-9.9 9.9Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.91-2.19-.24-.58-.48-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.21 3.05.15.2 2.08 3.18 5.05 4.46.7.3 1.26.48 1.69.62.71.23 1.35.2 1.86.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+</a>
+<script src="/assets/js/main.js"></script>
+</body>
+</html>
