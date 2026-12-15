@@ -1,4 +1,3 @@
-cat << 'EOF' > .pages.yml
 media:
   input: src/assets/images
   output: ~/assets/images
@@ -6,8 +5,9 @@ media:
 content:
   - name: posts
     label: Blog Posts
-    path: src/data/post
     type: collection
+    path: src/data/post
+    filename: "{primary}.md"
     view:
       fields: [title, publishDate, draft]
     fields:
@@ -24,6 +24,8 @@ content:
       - name: image
         label: Cover Image
         type: image
+      - name: imageAlt
+        type: string
       - name: category
         label: Category
         type: string
@@ -31,6 +33,8 @@ content:
         label: Tags
         type: string
         list: true
+      - name: author
+        type: string
       - name: draft
         label: Draft
         type: boolean
@@ -41,6 +45,5 @@ content:
 
   - name: config
     label: Site Settings
-    path: src/config.yaml
     type: file
-EOF
+    path: src/config.yaml
