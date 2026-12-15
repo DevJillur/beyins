@@ -1,0 +1,46 @@
+cat << 'EOF' > .pages.yml
+media:
+  input: src/assets/images
+  output: ~/assets/images
+
+content:
+  - name: posts
+    label: Blog Posts
+    path: src/data/post
+    type: collection
+    view:
+      fields: [title, publishDate, draft]
+    fields:
+      - name: publishDate
+        label: Publish Date
+        type: date
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: excerpt
+        label: Excerpt
+        type: text
+      - name: image
+        label: Cover Image
+        type: image
+      - name: category
+        label: Category
+        type: string
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: body
+        label: Content
+        type: rich-text
+
+  - name: config
+    label: Site Settings
+    path: src/config.yaml
+    type: file
+EOF
