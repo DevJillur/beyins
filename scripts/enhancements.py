@@ -15,8 +15,7 @@ def set_content(file, title, desc, inner):
     url='/'+str(Path(file).parent).replace('\\','/')+'/'
     if url=='//':url='/'
     s=re.sub(r'<link href="[^"]+" rel="canonical">',f'<link href="{BASE+url}" rel="canonical">',s,count=1)
-    rel='../'*len(Path(file).parent.parts)
-    s=re.sub(r'<link rel="stylesheet" href="[^"]*assets/css/beyins.css">',f'<link rel="stylesheet" href="{rel}assets/css/beyins.css">',s,count=1)
+    s=re.sub(r'<link rel="stylesheet" href="[^"]*assets/css/beyins.css">','<link rel="stylesheet" href="/assets/css/beyins.css">',s,count=1)
     s=re.sub(r'(<meta content=")[^"]*(" property="og:url")',lambda m:m.group(1)+BASE+url+m.group(2),s,count=1)
     s=re.sub(r'<meta content="[^"]*" property="og:title">',f'<meta content="{html.escape(title,quote=True)}" property="og:title">',s,count=1)
     s=re.sub(r'<meta content="[^"]*" property="og:description">',f'<meta content="{html.escape(desc,quote=True)}" property="og:description">',s,count=1)
@@ -64,7 +63,7 @@ form='''<article class="rounded-lg bg-slate-100 p-8 dark:bg-slate-800"><h2 class
 if 'id="project-enquiry"' not in s:
   s=s.replace('</div></section></main>',form+'</div></section></main>',1)
 if 'assets/js/contact-form.js' not in s:
-  s=s.replace('</body>', '<script src="../assets/js/contact-form.js" defer></script></body>',1)
+  s=s.replace('</body>', '<script src="/assets/js/contact-form.js" defer></script></body>',1)
 contact.write_text(s)
 
 # Set clear delivery/support expectations instead of broad guarantees.
@@ -93,8 +92,20 @@ for p in [ROOT/'index.html',*ROOT.glob('**/index.html'),ROOT/'404.html']:
     s=s.replace('>Skills for AI agents</a>','>Services</a>').replace('>Releases</a>','>Products</a>').replace('>Discussions</a>','>Contact us</a>').replace('>Report an issue</a>','>Contact us</a>').replace('>License</a>','>Terms</a>')
     s=s.replace('Product Details (or Services)','Products').replace('Features (Anchor Link)','Our work').replace('href="/#features"','href="/work/"').replace('href="/landing/product"','href="/products/"')
     for fragment,target in {'#features':'/services/','#download':'/products/','#about':'/about/','#resume':'/about/','#portfolio':'/work/','#blog':'/blog/'}.items():s=s.replace(f'href="{fragment}"',f'href="{target}"')
+    s=re.sub(r'<div class="relative dark:border-slate-800 bg-slate-900.*?</div>\s*','',s,count=1,flags=re.S)
+    s=re.sub(r'<script\b(?=[^>]*src="[^"]*ClientRouter[^"]*")[^>]*>\s*</script>','',s,count=1,flags=re.S)
+    s=re.sub(r'<meta\b(?=[^>]*name="astro-view-transitions-[^"]*")[^>]*>','',s,count=0,flags=re.S)
+    s=re.sub(r' data-astro-transition-persist="[^"]*"','',s)
+    s=s.replace('href="../assets/js/contact-form.js"','href="/assets/js/contact-form.js"').replace('src="../assets/js/contact-form.js"','src="/assets/js/contact-form.js"')
+    s=re.sub(r'<link rel="stylesheet" href="[^"]*assets/css/beyins.css">','<link rel="stylesheet" href="/assets/css/beyins.css">',s)
+    if 'assets/css/beyins.css' not in s:
+      s=s.replace('</head>','<link rel="stylesheet" href="/assets/css/beyins.css"></head>',1)
     s=re.sub(r'tailwind css', 'web design', s, flags=re.I)
     s=re.sub(r'<meta\b(?=[^>]*\bname="description")[^>]*>',lambda m: (m.group(0) if not re.search(r'template|astro|web design|demo|tagged|documentation',m.group(0),re.I) else re.sub(r'content="[^"]*"','content="Beyin Software builds full-stack web solutions, WordPress themes and plugins, and Shopify themes and apps in Chuadanga, Bangladesh."',m.group(0))),s,count=1)
+    if p == ROOT/'homes/saas/index.html' and 'data-aw-toggle-color-scheme' not in s:
+      toggle='<aw-theme-toggle><button class="theme-toggle-missing" type="button" aria-label="Toggle between Dark and Light mode" data-aw-toggle-color-scheme>◐</button></aw-theme-toggle>'
+      s=s.replace('</nav>',toggle+'</nav>',1)
+    s=re.sub(r'^[ \t]+$', '', s, flags=re.M)
     p.write_text(s)
 
 # Add sitemap URLs for the new product and concept-study routes.

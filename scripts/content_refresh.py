@@ -131,8 +131,7 @@ for p in [ROOT/'index.html',*ROOT.glob('**/index.html')]:
     s=s.replace('>Product</div>','>Beyins</div>').replace('>Demos</div>','>Explore</div>').replace('>Documentation</a>','>Journal</a>')
     s=s.replace('https://astro.build/blog/astro-7/','/services/').replace('title="If you like Beyins, give us a star."','title="Contact Beyin Software"')
     s=s.replace('Arthelokyo · All rights reserved.','Beyin Software · All rights reserved.')
-    rel='../'*len(p.parent.relative_to(ROOT).parts)
-    stylesheet=f'<link rel="stylesheet" href="{rel}assets/css/beyins.css">'
+    stylesheet='<link rel="stylesheet" href="/assets/css/beyins.css">'
     if 'assets/css/beyins.css' not in s:
         s=s.replace('</head>',stylesheet+'</head>',1)
     p.write_text(s)
