@@ -1,0 +1,68 @@
+require('dotenv').config();
+const express = require('express');
+const session = require('express-session');
+const FileStore = require('session-file-store')(session);
+const rateLimit = require('express-rate-limit');
+const helmet = require('helmet');
+const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
+const {read, write} = require('./data');
+const {build, render, markdown} = require('./build');
+const app = express();
+const root = path.join(__dirname,'..');
+const secret = process.env.SESSION_SECRET;
+if (!secret || secret.length < 32 || !process.env.ADMIN_PASSWORD_HASH) { if (require.main === module) console.error('Set SESSION_SECRET (32+ characters) and ADMIN_PASSWORD_HASH in .env. See README.md.'); if (require.main === module) process.exit(1); }
+app.disable('x-powered-by');
+app.set('view engine','ejs'); app.set('views',path.join(root,'views'));
+app.use(helmet({contentSecurityPolicy:false, crossOriginEmbedderPolicy:false}));
+app.use(express.urlencoded({extended:false,limit:'1mb'}));
+app.use(session({store:new FileStore({path:path.join(root,'sessions'),retries:0,logFn:()=>{}}),secret:secret || 'test-secret-not-for-production-123456789',resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV === 'production',maxAge:8*60*60*1000}}));
+app.use('/static',express.static(path.join(root,'public')));
+app.use((req,res,next)=>{ if(!req.session.csrf) req.session.csrf=crypto.randomBytes(32).toString('hex'); res.locals.csrf=req.session.csrf; res.locals.path=req.path; res.locals.notice=req.session.notice; delete req.session.notice; next(); });
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024}});
+app.use('/media/upload', (req,res,next)=>req.session.auth ? next() : res.redirect('/login'), upload.single('file'));
+app.use((req,res,next)=>{if(req.method === 'POST' && (typeof req.body?._csrf !== 'string' || req.body._csrf !== req.session.csrf)) return res.status(403).send('Invalid CSRF token'); next();});
+app.get('/login',(req,res)=>res.render('login',{error:null}));
+app.post('/login',rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
+ const valid = await bcrypt.compare(String(req.body.password || ''),process.env.ADMIN_PASSWORD_HASH || '$2a$10$XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX').catch(()=>false);
+ if(!valid) return res.status(401).render('login',{error:'That password didn’t work. Please try again.'});
+ req.session.regenerate(err=>{if(err) return res.status(500).send('Session error'); req.session.auth=true; res.redirect('/');});
+});
+app.use((req,res,next)=>{if(!req.session.auth) return res.redirect('/login'); next();});
+app.post('/logout',(req,res)=>req.session.destroy(()=>res.redirect('/login')));
+app.use('/uploads',express.static(path.join(root,'content/uploads')));
+const screen = (res,view,locals={})=>res.render('shell',{view,...locals});
+app.get('/',(req,res)=>{const data=read(); screen(res,'dashboard',{data});});
+app.get('/content/:type(posts|pages)',(req,res)=>{const data=read();screen(res,'list',{data,type:req.params.type});});
+app.get('/content/:type(posts|pages)/new',(req,res)=>screen(res,'editor',{type:req.params.type,item:{status:'draft',seo:{},tags:[]},isNew:true}));
+app.get('/content/:type(posts|pages)/:id',(req,res)=>{const item=read()[req.params.type].find(x=>x.id===req.params.id); if(!item)return res.sendStatus(404);screen(res,'editor',{type:req.params.type,item,isNew:false});});
+app.post('/content/:type(posts|pages)/save',(req,res)=>{
+ const {type}=req.params, data=read(), b=req.body; const title=String(b.title||'').trim(), slug=String(b.slug||'').trim();
+ if(!title || title.length>200 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || ['blog','assets','404','uploads'].includes(slug) && type==='pages') return res.status(400).send('A title and valid, non-reserved lowercase slug are required.');
+ if(data[type].some(x=>x.slug===slug && x.id!==b.id)) return res.status(400).send('That slug is already in use.');
+ let item=data[type].find(x=>x.id===b.id); if(b.id && !item)return res.sendStatus(404);
+ if(!item){item={id:crypto.randomUUID()};data[type].push(item);}
+ Object.assign(item,{title,slug,body:String(b.body||''),status:b.status==='published'?'published':'draft',seo:{title:String(b.seoTitle||''),description:String(b.seoDescription||'')}});
+ if(type==='posts') Object.assign(item,{excerpt:String(b.excerpt||''),cover:String(b.cover||''),tags:String(b.tags||'').split(',').map(x=>x.trim()).filter(Boolean),author:String(b.author||''),published_at:String(b.published_at||'')}); else item.sections=item.sections||[];
+ write(data);req.session.notice='Changes saved. Publish to build your site.';res.redirect('/content/'+type+'/'+item.id);
+});
+app.post('/content/:type(posts|pages)/:id/delete',(req,res)=>{const data=read();data[req.params.type]=data[req.params.type].filter(x=>x.id!==req.params.id);write(data);req.session.notice='Content deleted.';res.redirect('/content/'+req.params.type);});
+app.get('/settings',(req,res)=>screen(res,'settings',{data:read()}));
+app.post('/settings',(req,res)=>{const data=read(),b=req.body; if(!/^#[0-9a-fA-F]{6}$/.test(b.accent||''))return res.status(400).send('Invalid accent color');
+ let navigation;try{navigation=JSON.parse(b.navigation);if(!Array.isArray(navigation)||navigation.some(x=>typeof x.label!=='string'||typeof x.url!=='string'||!/^\/(?!\/)[^\s]*$/.test(x.url)))throw Error();}catch{return res.status(400).send('Navigation must be a JSON array of labels and relative URLs.');}
+ Object.assign(data.settings,{title:String(b.title||''),tagline:String(b.tagline||''),description:String(b.description||''),footer:String(b.footer||''),social:String(b.social||''),accent:b.accent,navigation});write(data);req.session.notice='Settings saved.';res.redirect('/settings');});
+const themeFiles=['layout/default.liquid','templates/index.liquid','templates/post.liquid','templates/page.liquid','templates/blog-list.liquid','templates/404.liquid','assets/theme.css'];
+app.get('/theme',(req,res)=>{const file=themeFiles.includes(req.query.file)?req.query.file:themeFiles[0];screen(res,'theme',{file,files:themeFiles,source:fs.readFileSync(path.join(root,'themes/starter',file),'utf8'),data:read()});});
+app.post('/theme',(req,res)=>{if(!themeFiles.includes(req.body.file))return res.sendStatus(400);fs.writeFileSync(path.join(root,'themes/starter',req.body.file),String(req.body.source||''));req.session.notice='Theme file saved.';res.redirect('/theme?file='+encodeURIComponent(req.body.file));});
+app.get('/preview',async(req,res,next)=>{try{const data=read(); const posts=data.posts.filter(x=>x.status==='published');res.send(await render('index',{settings:data.settings,posts}));}catch(e){next(e);}});
+app.get('/assets/theme.css',(req,res)=>res.sendFile(path.join(root,'themes/starter/assets/theme.css')));
+app.get('/media',(req,res)=>screen(res,'media',{data:read()}));
+app.post('/media/upload',(req,res)=>{const file=req.file;if(!file)return res.status(400).send('Choose a file');const signatures=[['image/png','89504e470d0a1a0a','.png'],['image/jpeg','ffd8ff','.jpg'],['image/gif','47494638','.gif'],['image/webp','52494646','.webp']];const match=signatures.find(([type,signature])=>file.mimetype===type&&file.buffer.subarray(0,signature.length/2).toString('hex')===signature);if(!match)return res.status(400).send('Only PNG, JPEG, GIF and WebP images are supported.');const name=crypto.randomUUID()+match[2];fs.writeFileSync(path.join(root,'content/uploads',name),file.buffer);const data=read();data.media.push({filename:name,url:'/uploads/'+name,alt:String(req.body.alt||''),type:match[0]});write(data);res.redirect('/media');});
+app.get('/publish',(req,res)=>screen(res,'publish',{data:read()}));
+app.post('/publish',async(req,res)=>{try{const result=await build();req.session.notice=`Build complete: ${result.posts} posts and ${result.pages} pages. Deployment requires a Git push.`;}catch(e){req.session.notice='Build failed: '+e.message;}res.redirect('/publish');});
+app.use((err,req,res,next)=>{console.error(err);res.status(500).send('Something went wrong. Check the server log.');});
+if(require.main===module)app.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('CMS listening on port '+(process.env.PORT||3000)));
+module.exports=app;
