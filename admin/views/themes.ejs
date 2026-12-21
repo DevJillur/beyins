@@ -1,0 +1,52 @@
+<% const title = 'Themes', active = 'themes'; %>
+<%- include('partials/top', {title, active}) %>
+
+<% if (typeof built !== 'undefined' && built) { %><div class="alert alert-success">Site published — <%= built %> static pages written to <span class="mono">public/</span>.</div><% } %>
+<% if (error) { %><div class="alert alert-error">Publish failed: <%= error %></div><% } %>
+
+<div class="page-head">
+  <h1>Themes</h1>
+  <div class="spacer"></div>
+  <form method="post" action="/admin/themes/publish" style="display:inline">
+    <button class="btn btn-primary" type="submit"><%- include('partials/icon', {name:'publish'}) %>Publish site</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:520px">
+  <div class="card-body">
+    <div class="theme-thumb mb">
+      <div class="thumb-bar"></div>
+      <div class="thumb-hero"></div>
+      <div class="thumb-cards"><div class="thumb-card"></div><div class="thumb-card"></div><div class="thumb-card"></div></div>
+    </div>
+    <div class="flex">
+      <div>
+        <h2><%= themeName %></h2>
+        <div class="small muted">Current theme · Liquid templates · sections: header, hero, services, featured posts, footer</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge badge-green">Live</span>
+    </div>
+    <div class="flex mt" style="flex-wrap:wrap">
+      <a class="btn" href="/admin/customize"><%- include('partials/icon', {name:'brush'}) %>Customize</a>
+      <a class="btn" href="/admin/themes/code"><%- include('partials/icon', {name:'code'}) %>Edit code</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>About publishing</h2></div>
+  <div class="card-body">
+    <p>“Publish site” renders every page through your Liquid theme and writes a pure-static bundle to <span class="mono">public/</span> — no server or database needed to serve it.</p>
+    <ol class="muted" style="margin-bottom:0; padding-left:20px">
+      <li>Edit content, theme code, or section settings in this panel.</li>
+      <li>Click <strong>Publish site</strong> to rebuild <span class="mono">public/</span>.</li>
+      <li>Deploy with <span class="mono">npm run deploy</span> (Wrangler → Cloudflare Pages) or push <span class="mono">public/</span> from GitHub. Full instructions in <span class="mono">README.md</span>.</li>
+    </ol>
+    <% if (buildInfo) { %>
+    <p class="small muted mt">Last build: <%= new Date(buildInfo.builtAt).toLocaleString() %> · <%= buildInfo.pages %> pages · <%= buildInfo.ms %>ms</p>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/bottom') %>

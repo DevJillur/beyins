@@ -1,0 +1,17 @@
+{% section 'header' %}
+<main class="container page-wrap">
+  <header class="page-header">
+    <h1>Blog</h1>
+    <p class="muted">{{ posts.size }} article{% if posts.size != 1 %}s{% endif %} published</p>
+  </header>
+  {% if posts.size > 0 %}
+    <div class="card-grid">
+      {% for post in posts %}
+        {% render 'post-card', post: post %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">No posts yet. Publish your first article from the admin panel.</p>
+  {% endif %}
+</main>
+{% section 'footer' %}

@@ -1,0 +1,26 @@
+<header class="site-header">
+  {% if section.settings.announcement_enabled and section.settings.announcement_text != '' %}
+    <div class="announcement">{{ section.settings.announcement_text }}</div>
+  {% endif %}
+  <div class="container header-inner">
+    <a class="brand" href="/">{{ site.title }}</a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="site-nav">
+      <a href="/">Home</a>
+      <a href="/blog/">Blog</a>
+      {% for p in menu_pages %}
+        <a href="{{ p.url }}">{{ p.title }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "checkbox", "id": "announcement_enabled", "label": "Show announcement bar", "default": true },
+    { "type": "text", "id": "announcement_text", "label": "Announcement text", "default": "Welcome to my site — check out my services below." }
+  ]
+}
+{% endschema %}

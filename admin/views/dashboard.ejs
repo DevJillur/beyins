@@ -1,0 +1,62 @@
+<% const title = 'Dashboard', active = 'dashboard'; %>
+<%- include('partials/top', {title, active}) %>
+
+<% if (flash) { %><div class="alert alert-success"><%= flash %></div><% } %>
+
+<div class="stat-grid">
+  <div class="stat"><div class="num"><%= posts.filter(p => p.published).length %></div><div class="label">Published posts</div></div>
+  <div class="stat"><div class="num"><%= posts.filter(p => !p.published).length %></div><div class="label">Drafts</div></div>
+  <div class="stat"><div class="num"><%= pages.length %></div><div class="label">Pages</div></div>
+  <div class="stat"><div class="num"><%= lastBuild ? lastBuild.pages : '—' %></div><div class="label">Static pages built</div></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Get started</h2>
+  </div>
+  <div class="card-body">
+    <div class="flex" style="flex-wrap:wrap; gap:12px">
+      <a class="btn" href="/admin/posts/new"><%- include('partials/icon', {name:'plus'}) %>Write a post</a>
+      <a class="btn" href="/admin/pages/new"><%- include('partials/icon', {name:'plus'}) %>Add a page</a>
+      <a class="btn" href="/admin/customize"><%- include('partials/icon', {name:'brush'}) %>Customize theme</a>
+      <a class="btn" href="/admin/themes/code"><%- include('partials/icon', {name:'code'}) %>Edit code</a>
+      <form method="post" action="/admin/themes/publish" style="display:inline">
+        <button class="btn btn-primary" type="submit"><%- include('partials/icon', {name:'publish'}) %>Publish site</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Recent posts</h2><div class="spacer"></div><a class="btn btn-plain btn-sm" href="/admin/posts">View all</a></div>
+  <div class="table-wrap">
+    <table class="index">
+      <thead><tr><th>Title</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        <% posts.slice(0, 5).forEach(p => { %>
+        <tr>
+          <td><a class="row-title" href="/admin/posts/<%= p.slug %>/edit"><%= p.title %></a></td>
+          <td><span class="badge <%= p.published ? 'badge-green' : 'badge-gray' %>"><%= p.published ? 'Published' : 'Draft' %></span></td>
+          <td class="muted"><%= p.date.toISOString().slice(0, 10) %></td>
+        </tr>
+        <% }) %>
+        <% if (!posts.length) { %><tr><td colspan="3" class="muted">No posts yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Publish status</h2></div>
+  <div class="card-body">
+    <% if (lastBuild) { %>
+      <p>Last published <strong><%= new Date(lastBuild.builtAt).toLocaleString() %></strong> —
+        <%= lastBuild.pages %> pages in <%= lastBuild.ms %>ms using theme <span class="badge badge-blue"><%= lastBuild.theme %></span>.</p>
+      <p class="small muted">The static bundle in <span class="mono">public/</span> is what you deploy to Cloudflare Pages (see README → Deploy).</p>
+    <% } else { %>
+      <p class="muted">Not published yet. Click “Publish site” above to build your static bundle.</p>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/bottom') %>

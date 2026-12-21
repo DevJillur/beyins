@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customize · <%= themeName %> · SiteForge</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+</head>
+<body>
+<div class="customizer">
+  <div class="customizer-bar">
+    <a class="btn btn-sm btn-outline" href="/admin/themes"><%- include('partials/icon', {name:'chev'}) %>Themes</a>
+    <span class="theme-name">Customizing <span class="badge badge-blue"><%= themeName %></span></span>
+    <div style="flex:1"></div>
+    <span class="small muted" id="save-state"></span>
+    <button class="btn btn-sm" id="btn-save"><%- include('partials/icon', {name:'save'}) %>Save</button>
+    <button class="btn btn-sm btn-primary" id="btn-publish"><%- include('partials/icon', {name:'publish'}) %>Save &amp; publish</button>
+  </div>
+
+  <div class="customizer-body">
+    <aside class="customizer-panel">
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-tab="sections" type="button">Sections</button>
+        <button class="panel-tab" data-tab="theme" type="button">Theme settings</button>
+      </div>
+      <div class="panel-scroll">
+        <div id="tab-sections"></div>
+        <div id="tab-theme" hidden></div>
+      </div>
+    </aside>
+
+    <div class="preview-area">
+      <div class="preview-toolbar">
+        <button class="device-btn active" data-device="desktop" title="Desktop" type="button"><%- include('partials/icon', {name:'desktop'}) %></button>
+        <button class="device-btn" data-device="mobile" title="Mobile" type="button"><%- include('partials/icon', {name:'mobile'}) %></button>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe class="preview-frame" id="preview" title="Site preview"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast-stack" id="toasts"></div>
+
+<script>
+  window.SF = {
+    schemas: <%- JSON.stringify(sections) %>,
+    order: <%- JSON.stringify(order) %>,
+    settings: <%- JSON.stringify(settings) %>,
+    globalSchema: <%- JSON.stringify(globalSchema) %>,
+    state: null
+  };
+</script>
+<script src="/admin-assets/app.js"></script>
+</body>
+</html>

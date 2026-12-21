@@ -1,0 +1,55 @@
+<% const title = type === 'post' ? 'Blog posts' : 'Pages', active = type === 'post' ? 'posts' : 'pages'; %>
+<%- include('partials/top', {title, active}) %>
+
+<% if (flash) { %><div class="alert alert-success"><%= flash %></div><% } %>
+
+<div class="page-head">
+  <h1><%= title %></h1>
+  <div class="spacer"></div>
+  <a class="btn btn-primary" href="/admin/<%= type === 'post' ? 'posts' : 'pages' %>/new"><%- include('partials/icon', {name:'plus'}) %>Add <%= type === 'post' ? 'post' : 'page' %></a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="index">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <% if (type === 'page') { %><th>In menu</th><th>Order</th><% } %>
+          <th>Date</th>
+          <th style="width:90px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach(item => { %>
+        <tr>
+          <td>
+            <a class="row-title" href="/admin/<%= type === 'post' ? 'posts' : 'pages' %>/<%= item.slug %>/edit"><%= item.title %></a>
+            <div class="small muted mono"><%= type === 'post' ? '/blog/' + item.slug + '/' : '/' + item.slug + '/' %></div>
+          </td>
+          <td><span class="badge <%= item.published ? 'badge-green' : 'badge-gray' %>"><%= item.published ? 'Published' : 'Draft' %></span></td>
+          <% if (type === 'page') { %>
+          <td><% if (item.menu) { %><span class="badge badge-blue">Menu</span><% } else { %><span class="muted small">—</span><% } %></td>
+          <td class="muted"><%= item.order %></td>
+          <% } %>
+          <td class="muted"><%= item.date.toISOString().slice(0, 10) %></td>
+          <td>
+            <div class="flex" style="gap:4px; justify-content:flex-end">
+              <a class="tool-btn" href="/admin/<%= type === 'post' ? 'posts' : 'pages' %>/<%= item.slug %>/edit" title="Edit"><%- include('partials/icon', {name:'brush'}) %></a>
+              <form method="post" action="/admin/<%= type === 'post' ? 'posts' : 'pages' %>/<%= item.slug %>/delete" data-confirm="Delete “<%= item.title %>”? This cannot be undone." style="display:inline">
+                <button class="tool-btn" type="submit" title="Delete"><%- include('partials/icon', {name:'trash'}) %></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!items.length) { %>
+        <tr><td colspan="6"><div class="empty"><%- include('partials/icon', {name:'file'}) %><div>Nothing here yet.</div></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/bottom') %>

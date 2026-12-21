@@ -1,0 +1,37 @@
+<% const title = 'Settings', active = 'settings'; %>
+<%- include('partials/top', {title, active}) %>
+
+<% if (saved) { %><div class="alert alert-success">Settings saved. Publish the site to apply them.</div><% } %>
+
+<div class="card" style="max-width:640px">
+  <div class="card-header"><h2>General</h2></div>
+  <div class="card-body">
+    <form method="post" action="/admin/settings">
+      <div class="field">
+        <label for="title">Site title</label>
+        <input class="input" id="title" name="title" value="<%= settings.title %>" required>
+      </div>
+      <div class="field">
+        <label for="description">Site description</label>
+        <textarea class="input" id="description" name="description" style="min-height:64px; font-family:inherit"><%= settings.description %></textarea>
+        <div class="hint">Used as the default meta description.</div>
+      </div>
+      <div class="field">
+        <label for="author">Author name</label>
+        <input class="input" id="author" name="author" value="<%= settings.author %>">
+      </div>
+      <div class="field">
+        <label for="baseUrl">Base URL</label>
+        <input class="input mono" id="baseUrl" name="baseUrl" value="<%= settings.baseUrl %>" placeholder="https://yoursite.com">
+        <div class="hint">Used in the generated sitemap.xml. Set this to your real domain before deploying.</div>
+      </div>
+      <div class="field">
+        <label for="footerNote">Footer note</label>
+        <input class="input" id="footerNote" name="footerNote" value="<%= settings.footerNote %>">
+      </div>
+      <button class="btn btn-primary" type="submit"><%- include('partials/icon', {name:'save'}) %>Save</button>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/bottom') %>

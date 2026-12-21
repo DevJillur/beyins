@@ -1,0 +1,55 @@
+<% const title = 'Edit code', active = 'themes'; %>
+<%- include('partials/top', {title, active, wide: true}) %>
+
+<% if (saved) { %><div class="alert alert-success" style="margin:16px 24px 0">File saved. Publish the site to apply changes to the live output.</div><% } %>
+
+<div class="code-layout" style="margin:16px 24px 24px; border:1px solid var(--p-border); border-radius:12px; overflow:hidden; background:var(--p-surface)">
+  <aside class="file-tree">
+    <% const groups = {}; files.forEach(f => { (groups[f.kind] = groups[f.kind] || []).push(f); }); %>
+    <% for (const [kind, list] of Object.entries(groups)) { %>
+      <div class="file-group">
+        <div class="file-group-title"><%= kind %></div>
+        <% list.forEach(f => { %>
+          <a class="file-item <%= f.kind === current.kind && f.name === current.name ? 'active' : '' %>"
+             href="/admin/themes/code?kind=<%= f.kind %>&file=<%= encodeURIComponent(f.name) %>"><%= f.name %></a>
+        <% }) %>
+      </div>
+    <% } %>
+  </aside>
+  <div class="code-main">
+    <div class="code-toolbar">
+      <span class="filename"><%= current.kind %>/<%= current.name %></span>
+      <div class="spacer"></div>
+      <form method="post" action="/admin/themes/code/create" class="flex" style="gap:6px">
+        <select class="input" name="kind" style="width:auto; padding:5px 8px; font-size:13px">
+          <option value="templates">templates/</option>
+          <option value="sections">sections/</option>
+          <option value="snippets">snippets/</option>
+          <option value="assets">assets/</option>
+        </select>
+        <input class="input" name="file" placeholder="new-file.liquid" required style="width:170px; padding:5px 8px; font-size:13px">
+        <button class="btn btn-sm btn-outline" type="submit"><%- include('partials/icon', {name:'plus'}) %>New file</button>
+      </form>
+      <form method="post" action="/admin/themes/code/delete" data-confirm="Delete <%= current.kind %>/<%= current.name %>?" style="display:inline">
+        <input type="hidden" name="kind" value="<%= current.kind %>">
+        <input type="hidden" name="file" value="<%= current.name %>">
+        <button class="btn btn-sm btn-plain" type="submit" title="Delete file"><%- include('partials/icon', {name:'trash'}) %></button>
+      </form>
+    </div>
+    <% if (isBinary) { %>
+      <div class="preview-loading">Binary asset — preview not available. Replace by creating a file with the same name.</div>
+    <% } else { %>
+      <form method="post" action="/admin/themes/code/save" class="code-editor-wrap">
+        <input type="hidden" name="kind" value="<%= current.kind %>">
+        <input type="hidden" name="file" value="<%= current.name %>">
+        <textarea name="source" spellcheck="false"><%= source %></textarea>
+      </form>
+    <% } %>
+  </div>
+</div>
+<div class="flex" style="margin: 0 24px 24px">
+  <button class="btn btn-primary" type="button" onclick="document.querySelector('.code-editor-wrap').submit()"><%- include('partials/icon', {name:'save'}) %>Save file</button>
+  <span class="small muted">Changes take effect on the site after you Publish.</span>
+</div>
+
+<%- include('partials/bottom') %>

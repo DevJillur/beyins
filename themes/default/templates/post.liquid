@@ -1,0 +1,19 @@
+{% section 'header' %}
+<main class="container page-wrap">
+  <article class="prose">
+    <h1>{{ post.title }}</h1>
+    <p class="muted post-meta">
+      <time>{{ post.date | date: "%B %e, %Y" }}</time>
+      {% if post.tags.size > 0 %}
+        &middot;
+        {% for tag in post.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+      {% endif %}
+    </p>
+    {% if post.image != '' %}<img class="post-hero" src="{{ post.image }}" alt="{{ post.title }}">{% endif %}
+    {{ post.content_html }}
+  </article>
+  <nav class="post-nav">
+    <a href="/blog/">&larr; All articles</a>
+  </nav>
+</main>
+{% section 'footer' %}

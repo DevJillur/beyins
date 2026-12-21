@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}{% if page_title %} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page_description | default: site.description }}">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    :root {
+      --accent: {{ settings.accent_color | default: '#0f766e' }};
+      --container: {{ settings.container_width | default: 1080 }}px;
+    }
+  </style>
+  {{ content_for_header }}
+</head>
+<body>
+  {{ content_for_layout }}
+  <script src="/assets/main.js" defer></script>
+</body>
+</html>

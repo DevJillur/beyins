@@ -1,0 +1,28 @@
+<section class="services" id="services">
+  <div class="container">
+    <header class="section-header">
+      <h2>{{ section.settings.heading }}</h2>
+      <p class="muted">{{ section.settings.intro }}</p>
+    </header>
+    {% assign service_pages = all_pages | where: 'is_service', true %}
+    {% if service_pages.size > 0 %}
+      <div class="card-grid">
+        {% for p in service_pages %}
+          {% render 'service-card', page: p %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Create pages tagged <code>service</code> to list them here.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Services",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "My services" },
+    { "type": "textarea", "id": "intro", "label": "Intro text", "default": "Here is how I can help your business grow online." }
+  ]
+}
+{% endschema %}

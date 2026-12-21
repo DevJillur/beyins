@@ -1,0 +1,24 @@
+<section class="featured-posts">
+  <div class="container">
+    <header class="section-header">
+      <h2>{{ section.settings.heading }}</h2>
+    </header>
+    {% assign count = section.settings.count %}
+    <div class="card-grid">
+      {% for post in recent_posts limit: count %}
+        {% render 'post-card', post: post %}
+      {% endfor %}
+    </div>
+    <p class="center"><a class="btn" href="/blog/">View all articles &rarr;</a></p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured posts",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Latest from the blog" },
+    { "type": "range", "id": "count", "label": "Number of posts", "min": 1, "max": 6, "step": 1, "default": 3 }
+  ]
+}
+{% endschema %}

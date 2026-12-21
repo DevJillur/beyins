@@ -1,26 +1,111 @@
-# Beyins CMS
+# SiteForge
 
-A Git-backed, single-admin CMS prototype for a blog and service pages. The existing exported website in this repository is preserved; the new starter theme builds separately to `dist/`. Read [ARCHITECTURE.md](ARCHITECTURE.md) before deploying.
+A self-hosted, Shopify-style admin panel for your static site. Write content in Markdown,
+edit Liquid theme code or customize sections with a live preview, then publish a pure-static
+bundle to **Cloudflare Pages**.
 
-## Local setup
+- **Admin:** Node.js + Express, single-user login (bcrypt-hashed)
+- **Content:** flat files — Markdown + YAML front matter in `data/content/`
+- **Theme:** Liquid templates with Shopify conventions (`layout/`, `templates/`, `sections/` with `{% schema %}`, `snippets/`, `assets/`, `config/settings_schema.json`)
+- **Output:** fully static HTML in `public/` — no database, no server needed to serve it
 
-Requires Node 20 or newer.
+## Quick start
 
-```sh
-npm ci
-cp .env.example .env
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" 'choose-a-strong-password'
+```bash
+npm install
+ADMIN_PASSWORD=your-secure-password npm start
 ```
 
-Paste the first result as `SESSION_SECRET` and the second as `ADMIN_PASSWORD_HASH` in `.env` (quote the bcrypt hash). Avoid saving your password in shell history; the example command is for local setup only. Start with `npm start`, then visit `http://localhost:3000`. Log in with the password used to generate the hash. Use `npm run build` to generate the public site, `npm test` for tests, and `npm run lint` for syntax checks.
+Then open:
 
-## Workflow
+| URL | What |
+|---|---|
+| http://localhost:3000/admin | Admin panel (default dev login: `admin / admin123`) |
+| http://localhost:3000/ | Live preview of the published static site |
 
-Edit posts, pages, settings and the starter theme in the admin. A content item's **published** status includes it in the next build; it does not deploy the site. Preview shows the current homepage. The Publishing screen builds locally; review `dist/`, then commit the intended changes in `content/` and `themes/` and push through your normal review process. GitHub Actions builds and deploys from `main` after Cloudflare configuration. See [DEPLOYMENT.md](DEPLOYMENT.md).
+## Everyday workflow
 
-Theme files are in `themes/starter`: `layout/`, `templates/`, `sections/` (Liquid includes/renders), `assets/`, and `settings_schema.json`. Templates receive `settings`, published `posts`, and for detail pages `post` or `page`, with sanitized Markdown in `body`. The accent setting becomes a CSS variable. Liquid templates are trusted code; only grant access to trusted administrators.
+1. **Write** — Admin → Blog posts / Pages. Markdown body, tags, featured image, publish/draft.
+2. **Design** — Admin → Customize (live preview, reorder/hide sections, edit section + theme settings) or Edit code (full Liquid file editor).
+3. **Publish** — click **Publish site**. Everything is rendered to `public/`.
+4. **Deploy** — push `public/` to Cloudflare (below).
 
-## Current scope and limitations
+Pages tagged `service` are automatically listed in the Services homepage section.
 
-This is a working local foundation, not a production-complete CMS. The admin saves to its local Git working tree; it does **not** commit through the GitHub API, push changes, trigger Actions, or read deployment status/logs. Preview is homepage-only. The theme editor operates on the bundled theme; theme upload/selection, schema-driven controls, visual blocks, logo management and full media management are not implemented. Cover and social fields are stored but the starter templates do not yet display them. There is no automatic rollback beyond Cloudflare's previous deployments. Do not expose this local configuration publicly without the security and hosting work in the deployment guide. Existing site content is not imported automatically.
+## Deploy to Cloudflare Pages
+
+The `public/` folder is a complete static bundle (pretty URLs, sitemap, 404).
+
+### Option A — Wrangler CLI (one command)
+
+```bash
+npx wrangler login                                    # once
+CF_PAGES_PROJECT=my-site npm run deploy               # build check + wrangler pages deploy
+```
+
+### Option B — Git integration (publish on push)
+
+Point a Cloudflare Pages project at your GitHub repo and set the build settings:
+
+- **Build command:** `node -e "require('./lib/build').buildAll()"` (or `npm run build`)
+- **Build output directory:** `public`
+
+Every push to the production branch rebuilds and deploys the site automatically.
+The admin panel itself is not exposed — only `public/` is served.
+
+## Theme development
+
+```
+themes/default/
+  layout/theme.liquid            root layout, must output {{ content_for_layout }}
+  templates/                     index | blog | post | page | 404
+  sections/*.liquid              homepage blocks; {% schema %} JSON drives the customizer
+  snippets/*.liquid              reusable, rendered with {% render 'name', var: val %}
+  assets/                        copied verbatim to public/assets/
+  config/settings_schema.json    global theme settings (accent color, layout, …)
+  config/settings_data.json      saved values (managed by the customizer — don't hand-edit)
+```
+
+Available Liquid variables: `site`, `posts`, `pages`, `all_pages`, `menu_pages`, `recent_posts`,
+plus `post` / `page` inside their templates, `settings.*` for theme settings, and `section.settings.*` inside sections.
+
+Add a new homepage section by creating `sections/my-section.liquid` with a `{% schema %}` block;
+it appears in the customizer automatically.
+
+## Configuration
+
+Environment variables (see `.env.example`):
+
+| Var | Default | Purpose |
+|---|---|---|
+| `ADMIN_USER` | `admin` | Admin login username |
+| `ADMIN_PASSWORD` | `admin123` | Admin login password (**change in production**) |
+| `SESSION_SECRET` | dev value | Session cookie signing secret |
+| `PORT` | `3000` | Port for admin + preview |
+| `CF_PAGES_PROJECT` | `my-site` | Pages project for `npm run deploy` |
+
+Set **Admin → Settings → Base URL** to your real domain so `sitemap.xml` is correct.
+
+## Project layout
+
+```
+server.js               Express app: static preview + /admin
+routes/admin.js         all admin routes
+lib/build.js            publish pipeline (Liquid → public/)
+lib/liquid.js           Liquid engine + Shopify-style {% section %} tag
+lib/content.js          Markdown content store
+lib/theme.js            theme file/settings access
+data/content/           your posts and pages (Markdown)
+themes/                 Liquid themes
+public/                 generated static site (deploy artifact)
+```
+
+## Security notes
+
+- Change `ADMIN_PASSWORD` and `SESSION_SECRET` before exposing the admin panel anywhere.
+- Serve the admin over HTTPS (e.g. behind Cloudflare) in production.
+- `public/` contains only static files — it is safe to deploy as-is.
+
+## Roadmap ideas
+
+Multi-theme support, image uploads to R2, post scheduling, content search, Git-backed publishing with rollback.

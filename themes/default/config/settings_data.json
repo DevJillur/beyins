@@ -1,0 +1,54 @@
+{
+  "settings": {
+    "accent_color": "#de7017",
+    "container_width": 1080
+  },
+  "sections": {
+    "header": {
+      "settings": {
+        "announcement_enabled": true,
+        "announcement_text": "Welcome to Beyin Software — check out my services below."
+      },
+      "disabled": false
+    },
+    "hero": {
+      "settings": {
+        "heading": "I build fast, beautiful websites",
+        "subheading": "Freelance web development, design and SEO services for small businesses.",
+        "button_text": "View my services",
+        "button_link": "#services",
+        "image": ""
+      },
+      "disabled": false
+    },
+    "services": {
+      "settings": {
+        "heading": "My services",
+        "intro": "Here is how I can help your business grow online."
+      },
+      "disabled": false
+    },
+    "featured-posts": {
+      "settings": {
+        "heading": "Latest from the blog",
+        "count": 3
+      },
+      "disabled": false
+    },
+    "footer": {
+      "settings": {
+        "note": "",
+        "social_github": "",
+        "social_twitter": ""
+      },
+      "disabled": false
+    }
+  },
+  "sections_order": [
+    "header",
+    "hero",
+    "services",
+    "featured-posts",
+    "footer"
+  ]
+}

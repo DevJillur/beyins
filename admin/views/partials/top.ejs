@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · SiteForge</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+</head>
+<body>
+<div class="frame">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/admin"><span class="brand-badge">S</span>SiteForge</a>
+    <nav class="nav">
+      <div class="nav-section">
+        <a class="nav-item <%= active === 'dashboard' ? 'active' : '' %>" href="/admin"><%- include('icon', {name:'home'}) %>Dashboard</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Content</div>
+        <a class="nav-item <%= active === 'posts' ? 'active' : '' %>" href="/admin/posts"><%- include('icon', {name:'post'}) %>Blog posts</a>
+        <a class="nav-item <%= active === 'pages' ? 'active' : '' %>" href="/admin/pages"><%- include('icon', {name:'page'}) %>Pages</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Online store</div>
+        <a class="nav-item <%= active === 'themes' ? 'active' : '' %>" href="/admin/themes"><%- include('icon', {name:'theme'}) %>Themes</a>
+        <a class="nav-item <%= active === 'customize' ? 'active' : '' %>" href="/admin/customize"><%- include('icon', {name:'brush'}) %>Customize</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Configuration</div>
+        <a class="nav-item <%= active === 'settings' ? 'active' : '' %>" href="/admin/settings"><%- include('icon', {name:'gear'}) %>Settings</a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="avatar">A</div>
+      <div>
+        <div style="font-weight:600">Admin</div>
+        <a href="/admin/logout" class="small muted">Log out</a>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-plain btn-sm menu-toggle" aria-label="Menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg>
+      </button>
+      <h1><%= title %></h1>
+      <div class="spacer"></div>
+      <a class="btn btn-sm btn-outline" href="/" target="_blank" rel="noopener"><%- include('icon', {name:'external'}) %>View site</a>
+    </header>
+    <main class="content <%= typeof wide !== 'undefined' && wide ? 'content-wide' : '' %>">

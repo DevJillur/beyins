@@ -1,0 +1,91 @@
+<% const isPost = type === 'post'; const title = (item.slug ? 'Edit ' : 'New ') + (isPost ? 'post' : 'page'); const active = isPost ? 'posts' : 'pages'; %>
+<%- include('partials/top', {title, active}) %>
+
+<% if (typeof error !== 'undefined' && error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<% if (typeof query !== 'undefined' && query.saved) { %><div class="alert alert-success">Saved. <a href="<%= isPost ? '/blog/' + item.slug + '/' : '/' + item.slug + '/' %>" target="_blank">View on site →</a></div><% } %>
+
+<div class="page-head">
+  <h1><%= title %></h1>
+  <div class="spacer"></div>
+  <a class="btn btn-outline" href="/admin/<%= isPost ? 'posts' : 'pages' %>">Back to list</a>
+</div>
+
+<form method="post" action="/admin/<%= isPost ? 'posts' : 'pages' %>/save" id="content-form">
+<div class="editor-grid">
+  <div class="card">
+    <div class="card-body">
+      <div class="field">
+        <label for="title">Title</label>
+        <input class="input" id="title" name="title" value="<%= item.title %>" required>
+      </div>
+      <div class="field">
+        <label for="body"><%= isPost ? 'Post' : 'Page' %> content (Markdown)</label>
+        <textarea class="textarea" id="body" name="body"><%= item.body %></textarea>
+      </div>
+      <div class="field">
+        <div class="flex">
+          <label style="margin:0">Preview</label>
+          <div class="spacer"></div>
+          <button class="btn btn-sm btn-outline" type="button" id="md-preview-btn">Render preview</button>
+        </div>
+        <div class="md-preview mt" id="md-preview" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor-side">
+    <div class="card">
+      <div class="card-header"><h3>Details</h3></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="slug">Slug (URL)</label>
+          <input class="input mono" id="slug" name="slug" value="<%= item.slug %>" placeholder="auto-from-title">
+          <div class="hint">Leave empty to generate from the title.</div>
+        </div>
+        <% if (isPost) { %>
+        <div class="field">
+          <label for="date">Publish date</label>
+          <input class="input" type="date" id="date" name="date" value="<%= (item.date instanceof Date ? item.date : new Date(item.date)).toISOString().slice(0, 10) %>">
+        </div>
+        <% } %>
+        <div class="field">
+          <label for="tags">Tags (comma separated)</label>
+          <input class="input" id="tags" name="tags" value="<%= item.tags %>">
+          <% if (!isPost) { %><div class="hint">Tag a page <span class="mono">service</span> to feature it in the Services section.</div><% } %>
+        </div>
+        <div class="field">
+          <label for="excerpt">Excerpt</label>
+          <textarea class="input" id="excerpt" name="excerpt" style="min-height:70px; font-family:inherit"><%= item.excerpt %></textarea>
+          <div class="hint">Shown in listings and SEO. Auto-generated if empty.</div>
+        </div>
+        <div class="field">
+          <label for="image">Featured image URL</label>
+          <input class="input" id="image" name="image" value="<%= item.image %>" placeholder="https://…">
+        </div>
+        <% if (!isPost) { %>
+        <div class="field checkbox-row">
+          <input type="checkbox" id="menu" name="menu" <%= item.menu ? 'checked' : '' %>>
+          <label for="menu" style="margin:0">Show in navigation menu</label>
+        </div>
+        <div class="field">
+          <label for="order">Menu order</label>
+          <input class="input" type="number" id="order" name="order" value="<%= item.order %>">
+        </div>
+        <% } %>
+        <div class="field checkbox-row">
+          <input type="checkbox" id="published" name="published" <%= item.published ? 'checked' : '' %>>
+          <label for="published" style="margin:0">Published</label>
+        </div>
+        <p class="small muted">Remember to <strong>Publish site</strong> from the dashboard or Themes page to regenerate the static output.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="editor-actions">
+  <button class="btn btn-primary" type="submit"><%- include('partials/icon', {name:'save'}) %>Save</button>
+  <a class="btn btn-outline" href="/admin/<%= isPost ? 'posts' : 'pages' %>">Cancel</a>
+</div>
+</form>
+
+<%- include('partials/bottom') %>

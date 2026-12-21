@@ -1,4 +1,0 @@
-User-agent: *
-Disallow:
-
-Sitemap: https://beyinsoftware.com/sitemap-index.xml

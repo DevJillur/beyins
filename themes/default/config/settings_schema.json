@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Theme settings",
+    "settings": [
+      { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#0f766e" },
+      { "type": "range", "id": "container_width", "label": "Content width (px)", "min": 720, "max": 1280, "step": 20, "default": 1080 }
+    ]
+  }
+]

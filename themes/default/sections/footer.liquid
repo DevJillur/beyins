@@ -1,0 +1,21 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>{{ section.settings.note | default: site.footerNote }}</p>
+    <nav class="footer-nav">
+      {% if section.settings.social_github != '' %}<a href="{{ section.settings.social_github }}" rel="noopener">GitHub</a>{% endif %}
+      {% if section.settings.social_twitter != '' %}<a href="{{ section.settings.social_twitter }}" rel="noopener">X / Twitter</a>{% endif %}
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "note", "label": "Footer note", "default": "" },
+    { "type": "text", "id": "social_github", "label": "GitHub URL", "default": "" },
+    { "type": "text", "id": "social_twitter", "label": "X / Twitter URL", "default": "" }
+  ]
+}
+{% endschema %}
