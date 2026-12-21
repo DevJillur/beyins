@@ -1,13 +1,13 @@
 {
   "settings": {
-    "accent_color": "#de7017",
-    "container_width": 1080
+    "accent_color": "#0664e0",
+    "container_width": "1280"
   },
   "sections": {
     "header": {
       "settings": {
         "announcement_enabled": true,
-        "announcement_text": "Welcome to Beyin Software — check out my services below."
+        "announcement_text": "Welcome to Beyin Software"
       },
       "disabled": false
     },
@@ -15,9 +15,9 @@
       "settings": {
         "heading": "I build fast, beautiful websites",
         "subheading": "Freelance web development, design and SEO services for small businesses.",
-        "button_text": "View my services",
+        "button_text": "Services",
         "button_link": "#services",
-        "image": ""
+        "image": "https://cdn.shopify.com/s/files/1/0261/0606/9028/files/html-tag-hero-banner.jpg?v=1765046094"
       },
       "disabled": false
     },
